@@ -15,7 +15,7 @@ from typing import Any, TYPE_CHECKING
 from Part import Shape  # type: ignore
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Generator, Iterable
+    from collections.abc import Generator, Iterable
 
 
 @contextmanager
@@ -40,14 +40,10 @@ def connection(path: str | Path) -> Generator[Connection, None, None]:
         con.close()
 
 
-def in_params(params: list[Any]) -> str:
-    return ",".join("?" * len(params))
-
-
-def lower_trim_list(items: list[str] | str) -> list[str]:
+def trim_list(items: list[str] | str) -> list[str]:
     if isinstance(items, str):
-        return lower_trim_list(items.split(","))
-    return [s for s in (v.strip().lower() for v in items) if s]
+        return trim_list(items.split(","))
+    return [s for s in (v.strip() for v in items) if s]
 
 
 @dataclass
@@ -119,9 +115,10 @@ class SvgDatabase:
         field: str,
         include_brep: bool = True,
     ) -> list[SvgEntity]:
-        params = (re.sub(r"%+", "\\%", s) for s in lower_trim_list(patterns))
-        params = (re.sub(r"_+", "\\_", s) for s in params)
-        params = [s.replace("*", "%") for s in params]
+        params = [re.sub(r"([%_\\])", r"\\\1", s).replace("*", "%") for s in trim_list(patterns)]
+        if not params:
+            return []
+
         valid_fields = {
             "tag": "tag",
             "id": "id",
@@ -137,17 +134,9 @@ class SvgDatabase:
             field = "path"
             params = [f"%/{g}/%" for g in params]
 
-        individual = f"""
-            SELECT id, tag, label, path, href {brep}
-            FROM objects
-            WHERE {field} LIKE ? ESCAPE '\\'
-            """  # nosec B608
-
-        subquery = " UNION ALL ".join(
-            [individual] * len(params),
-        )
+        where = " OR ".join([f"{field} LIKE ? ESCAPE '\\'"] * len(params))
         return self._query(
-            f"SELECT sq.* FROM ({subquery}) sq ORDER BY sq.path",  # nosec B608
+            f"SELECT id, tag, label, path, href {brep} FROM objects WHERE {where} ORDER BY path",  # nosec B608
             params,
         )
 
@@ -164,7 +153,7 @@ class SvgDatabase:
         return self.find_by_pattern(labels, "label", include_brep)
 
     def find_by_path(self, path: str, include_brep: bool = True) -> list[SvgEntity]:
-        return self.find_by_pattern([path], "path", include_brep)
+        return self.find_by_pattern(path, "path", include_brep)
 
     def find_all(self, include_brep: bool = True) -> list[SvgEntity]:
         brep = ", brep" if include_brep else ""
@@ -175,10 +164,6 @@ class SvgDatabase:
             ORDER BY path
             """,  # nosec B608
         )
-
-    def add(self, entity: SvgEntity) -> None:
-        with transaction(self.path) as con:
-            self._add(entity, con)
 
     def _add(self, entity: SvgEntity, con: Connection) -> None:
         con.execute(
@@ -196,16 +181,11 @@ class SvgDatabase:
             ),
         )
 
-    @contextmanager
-    def add_many(self) -> Generator[Callable[[SvgEntity], None], None, None]:
-        with transaction(self.path) as con:
-
-            def add(entity: SvgEntity) -> None:
-                self._add(entity, con)
-
-            yield add
-
     def add_many_iter(self, entities: Iterable[SvgEntity]) -> None:
         with transaction(self.path) as con:
+            seen = set()
             for e in entities:
+                while e.path in seen:  # Repeated ids are invalid but common
+                    e.path += "_"
+                seen.add(e.path)
                 self._add(e, con)

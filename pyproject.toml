@@ -1,6 +1,6 @@
 [project]
 name = "SvgWorkbench"
-version = "1.0.1"
+version = "1.0.2"
 description = "FreeCAD Svg Workbench"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -82,4 +82,4 @@ lupdate-langs = ["es", "en", "de", "fr"]
 internal-dependencies = ["techdraw", "draft", "part"]
 
 [tool.bandit]
-exclude_dirs = [".venv", "freecad/svgwb/vendor/fcapi/devutils"]
+exclude_dirs = [".venv", "tests", "freecad/svgwb/vendor/fcapi/devutils"]

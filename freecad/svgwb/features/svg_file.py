@@ -98,6 +98,10 @@ class SvgFileFeature(fpo.DataProxy):
     def sync_file(self) -> None:
         if self.external_file and Path(self.external_file).exists():
             self.internal_file = self.external_file
+            # Same file can give new shapes if the import preferences changed.
+            # Cleared before svg_to_sql: an action created there is already up to date
+            for child in find_child_actions(self.Object):
+                child.FileHash = ""
             self.svg_to_sql()
             self.Object.Document.recompute()
             for child in find_child_actions(self.Object):
@@ -122,7 +126,9 @@ class SvgFileFeature(fpo.DataProxy):
 
     @external_file.observer
     def on_external_file_change(self, _) -> None:
-        self.sync_file()
+        # Undo and redo restore the imported data too
+        if not self.Object.Document.Transacting:
+            self.sync_file()
 
     def svg_to_sql(self) -> None:
         from ..vendor.fcapi import fcui as ui

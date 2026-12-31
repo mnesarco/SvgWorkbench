@@ -3,11 +3,11 @@
 
 from __future__ import annotations
 
+from hashlib import md5
 from pathlib import Path
 
 from ..config import resources, commands
 from ..vendor.fcapi.lang import QT_TRANSLATE_NOOP
-from ..utils import clipboard
 
 import FreeCAD as App  # type: ignore
 
@@ -29,9 +29,12 @@ class SyncAllSvgFileObject:
             if hasattr(obj, "Proxy") and isinstance(obj.Proxy, SvgFileFeature):
                 proxy: SvgFileFeature = obj.Proxy
                 if proxy.internal_file and proxy.external_file:
-                    internal = Path(proxy.internal_file)
                     external = Path(proxy.external_file)
-                    if internal.exists() and external.exists() and internal.stat().st_mtime < external.stat().st_mtime:
+                    # Not by date: reopening the document gives the internal file a new one
+                    if not external.exists():
+                        continue
+                    file_hash = md5(external.read_bytes(), usedforsecurity=False).hexdigest()
+                    if file_hash != proxy.file_hash:
                         proxy.sync_file()
 
     def is_active(self) -> bool:

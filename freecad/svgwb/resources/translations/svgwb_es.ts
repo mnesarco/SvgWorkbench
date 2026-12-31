@@ -33,7 +33,7 @@
     <message>
         <location filename="../../vendor/fcapi/preferences.py" line="242"/>
         <source>Preset</source>
-        <translation type="unfinished"></translation>
+        <translation>Preset</translation>
     </message>
     <message>
         <location filename="../../vendor/fcapi/preferences.py" line="403"/>
@@ -91,7 +91,7 @@
     </message>
     <message>
         <location filename="../../preferences.py" line="12"/>
-        <location filename="../../commands/import_svg.py" line="64"/>
+        <location filename="../../commands/import_svg.py" line="71"/>
         <source>Import</source>
         <translation>Importar</translation>
     </message>
@@ -359,7 +359,7 @@
     <message>
         <location filename="../../preferences.py" line="167"/>
         <source>Isometric 4 (Top-Back-Left)</source>
-        <translation>Isométric 4 (Arriba-Atrás-Izquierda)</translation>
+        <translation>Isométrico 4 (Arriba-Atrás-Izquierda)</translation>
     </message>
     <message>
         <location filename="../../preferences.py" line="168"/>
@@ -400,12 +400,12 @@
     </message>
     <message>
         <location filename="../../commands/import_svg.py" line="13"/>
-        <location filename="../../commands/import_svg.py" line="52"/>
+        <location filename="../../commands/import_svg.py" line="59"/>
         <source>Import Svg</source>
         <translation>Importar Svg</translation>
     </message>
     <message>
-        <location filename="../../commands/import_svg.py" line="63"/>
+        <location filename="../../commands/import_svg.py" line="70"/>
         <location filename="../../commands/export_svg.py" line="82"/>
         <source>Cancel</source>
         <translation>Cancelar</translation>
@@ -425,18 +425,18 @@
         <location filename="../../commands/create_svg_file_object.py" line="29"/>
         <location filename="../../commands/import_svg.py" line="14"/>
         <location filename="../../commands/import_svg.py" line="17"/>
-        <location filename="../../commands/import_svg.py" line="28"/>
+        <location filename="../../commands/import_svg.py" line="24"/>
         <source>Import svg file</source>
         <translation>Importar archivo svg</translation>
     </message>
     <message>
         <location filename="../../commands/import_svg.py" line="15"/>
         <source>Import an svg file into the document</source>
-        <translation>Importat un archivo svg dentro del documento</translation>
+        <translation>Importar un archivo svg dentro del documento</translation>
     </message>
     <message>
         <location filename="../../commands/create_svg_file_object.py" line="30"/>
-        <location filename="../../commands/import_svg.py" line="29"/>
+        <location filename="../../commands/import_svg.py" line="25"/>
         <location filename="../../commands/export_svg.py" line="43"/>
         <source>Svg files (*.svg)</source>
         <translation>Archivos svg (*.svg)</translation>
@@ -478,14 +478,14 @@
         <translation>Exportando svg</translation>
     </message>
     <message>
-        <location filename="../../svg/export.py" line="253"/>
+        <location filename="../../svg/export.py" line="275"/>
         <source>The export list contains no object with a valid bounding box</source>
-        <translation>No hay objectos exportables en la selección</translation>
+        <translation>No hay objetos exportables en la selección</translation>
     </message>
     <message>
         <location filename="../../workbenches/svgwb.py" line="19"/>
         <source>Svg Manipulation Workbench</source>
-        <translation>Workbench de manipolación de svg</translation>
+        <translation>Workbench de manipulación de svg</translation>
     </message>
     <message>
         <location filename="../../features/svg_file.py" line="41"/>
@@ -493,22 +493,22 @@
         <translation>Crear una acción</translation>
     </message>
     <message>
-        <location filename="../../features/svg_file.py" line="50"/>
+        <location filename="../../features/svg_file.py" line="54"/>
         <source>Sync with external svg file</source>
         <translation>Sincronizar con el archivo externo</translation>
     </message>
     <message>
-        <location filename="../../features/svg_file.py" line="58"/>
+        <location filename="../../features/svg_file.py" line="63"/>
         <source>Extract original svg file</source>
         <translation>Extraer el archivo original</translation>
     </message>
     <message>
-        <location filename="../../features/svg_file.py" line="67"/>
+        <location filename="../../features/svg_file.py" line="72"/>
         <source>Save as...</source>
         <translation>Guardar como...</translation>
     </message>
     <message>
-        <location filename="../../features/svg_file.py" line="120"/>
+        <location filename="../../features/svg_file.py" line="136"/>
         <source>Importing svg elements...</source>
         <translation>Importando elementos svg...</translation>
     </message>
@@ -533,44 +533,99 @@
         <translation>Path</translation>
     </message>
     <message>
-        <location filename="../../features/svg_action_task.py" line="91"/>
+        <location filename="../../features/svg_action_task.py" line="93"/>
         <source>Query</source>
         <translation>Consulta</translation>
     </message>
     <message>
-        <location filename="../../features/svg_action_task.py" line="95"/>
+        <location filename="../../features/svg_action_task.py" line="97"/>
         <source>Filter criteria:</source>
         <translation>Filtro:</translation>
     </message>
     <message>
-        <location filename="../../features/svg_action_task.py" line="99"/>
+        <location filename="../../features/svg_action_task.py" line="101"/>
         <source>Filter pattern:</source>
         <translation>Patrón:</translation>
     </message>
     <message>
-        <location filename="../../features/svg_action_task.py" line="102"/>
+        <location filename="../../features/svg_action_task.py" line="104"/>
         <source>Filter result</source>
         <translation>Resultados</translation>
     </message>
     <message>
-        <location filename="../../features/svg_action_task.py" line="105"/>
+        <location filename="../../features/svg_action_task.py" line="107"/>
         <source>Output</source>
         <translation>Salida</translation>
     </message>
     <message>
-        <location filename="../../features/svg_action_task.py" line="109"/>
+        <location filename="../../features/svg_action_task.py" line="111"/>
         <source>Output type:</source>
         <translation>Tipo de salida:</translation>
     </message>
     <message>
-        <location filename="../../features/svg_action_task.py" line="113"/>
+        <location filename="../../features/svg_action_task.py" line="115"/>
         <source>Make compound:</source>
         <translation>Crear compuesto:</translation>
     </message>
     <message>
-        <location filename="../../features/svg_action_task.py" line="132"/>
+        <location filename="../../features/svg_action.py" line="342"/>
+        <location filename="../../features/svg_action_task.py" line="134"/>
         <source>Update {}</source>
         <translation>Actualizar {}</translation>
+    </message>
+    <message>
+        <location filename="../../plugins/file_explorer.py" line="52"/>
+        <source>Import Svg as plain Geometry</source>
+        <translation>Importar svg como geometría simple</translation>
+    </message>
+    <message>
+        <location filename="../../plugins/file_explorer.py" line="61"/>
+        <source>Import Svg as SvgFile Object</source>
+        <translation>Importar svg como objeto SvgFile</translation>
+    </message>
+    <message>
+        <location filename="../../commands/paste_svg.py" line="14"/>
+        <source>Paste Svg as Svg source</source>
+        <translation>Pegar svg como origen svg</translation>
+    </message>
+    <message>
+        <location filename="../../commands/paste_svg.py" line="15"/>
+        <location filename="../../commands/paste_svg.py" line="16"/>
+        <source>Paste SVG geometry from clipboard</source>
+        <translation>Pegar geometría svg desde el portapapeles</translation>
+    </message>
+    <message>
+        <location filename="../../commands/copy_svg.py" line="14"/>
+        <source>Copy objects as SVG</source>
+        <translation>Copiar objetos como svg</translation>
+    </message>
+    <message>
+        <location filename="../../commands/copy_svg.py" line="15"/>
+        <location filename="../../commands/copy_svg.py" line="16"/>
+        <source>Copy objects as SVG to clipboard</source>
+        <translation>Copiar objetos como svg al portapapeles</translation>
+    </message>
+    <message>
+        <location filename="../../commands/copy_svg.py" line="31"/>
+        <source>Copy elements as SVG</source>
+        <translation>Copiar elementos como svg</translation>
+    </message>
+    <message>
+        <location filename="../../commands/copy_svg.py" line="32"/>
+        <location filename="../../commands/copy_svg.py" line="33"/>
+        <source>Copy elements as SVG to clipboard</source>
+        <translation>Copiar elementos como svg al portapapeles</translation>
+    </message>
+    <message>
+        <location filename="../../commands/sync_all.py" line="16"/>
+        <source>Sync all svg sources</source>
+        <translation>Sincronizar todos los orígenes svg</translation>
+    </message>
+    <message>
+        <location filename="../../commands/sync_all.py" line="17"/>
+        <location filename="../../commands/sync_all.py" line="18"/>
+        <source>Sync all svg sources (if changed)</source>
+        <translation>Sincronizar todos los orígenes svg (si han cambiado)</translation>
     </message>
 </context>
 <context>

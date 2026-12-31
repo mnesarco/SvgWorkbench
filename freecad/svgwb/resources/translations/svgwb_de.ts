@@ -66,7 +66,7 @@
     <name>SvgWB</name>
     <message>
         <location filename="../../preferences.py" line="12"/>
-        <location filename="../../commands/import_svg.py" line="64"/>
+        <location filename="../../commands/import_svg.py" line="71"/>
         <source>Import</source>
         <translation type="unfinished"></translation>
     </message>
@@ -410,22 +410,22 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../features/svg_file.py" line="50"/>
+        <location filename="../../features/svg_file.py" line="54"/>
         <source>Sync with external svg file</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../features/svg_file.py" line="58"/>
+        <location filename="../../features/svg_file.py" line="63"/>
         <source>Extract original svg file</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../features/svg_file.py" line="67"/>
+        <location filename="../../features/svg_file.py" line="72"/>
         <source>Save as...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../features/svg_file.py" line="120"/>
+        <location filename="../../features/svg_file.py" line="136"/>
         <source>Importing svg elements...</source>
         <translation type="unfinished"></translation>
     </message>
@@ -450,42 +450,43 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../features/svg_action_task.py" line="91"/>
+        <location filename="../../features/svg_action_task.py" line="93"/>
         <source>Query</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../features/svg_action_task.py" line="95"/>
+        <location filename="../../features/svg_action_task.py" line="97"/>
         <source>Filter criteria:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../features/svg_action_task.py" line="99"/>
+        <location filename="../../features/svg_action_task.py" line="101"/>
         <source>Filter pattern:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../features/svg_action_task.py" line="102"/>
+        <location filename="../../features/svg_action_task.py" line="104"/>
         <source>Filter result</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../features/svg_action_task.py" line="105"/>
+        <location filename="../../features/svg_action_task.py" line="107"/>
         <source>Output</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../features/svg_action_task.py" line="109"/>
+        <location filename="../../features/svg_action_task.py" line="111"/>
         <source>Output type:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../features/svg_action_task.py" line="113"/>
+        <location filename="../../features/svg_action_task.py" line="115"/>
         <source>Make compound:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../features/svg_action_task.py" line="132"/>
+        <location filename="../../features/svg_action.py" line="342"/>
+        <location filename="../../features/svg_action_task.py" line="134"/>
         <source>Update {}</source>
         <translation type="unfinished"></translation>
     </message>
@@ -504,20 +505,20 @@
         <location filename="../../commands/create_svg_file_object.py" line="29"/>
         <location filename="../../commands/import_svg.py" line="14"/>
         <location filename="../../commands/import_svg.py" line="17"/>
-        <location filename="../../commands/import_svg.py" line="28"/>
+        <location filename="../../commands/import_svg.py" line="24"/>
         <source>Import svg file</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../commands/create_svg_file_object.py" line="30"/>
-        <location filename="../../commands/import_svg.py" line="29"/>
+        <location filename="../../commands/import_svg.py" line="25"/>
         <location filename="../../commands/export_svg.py" line="43"/>
         <source>Svg files (*.svg)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../commands/import_svg.py" line="13"/>
-        <location filename="../../commands/import_svg.py" line="52"/>
+        <location filename="../../commands/import_svg.py" line="59"/>
         <source>Import Svg</source>
         <translation type="unfinished"></translation>
     </message>
@@ -527,7 +528,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../commands/import_svg.py" line="63"/>
+        <location filename="../../commands/import_svg.py" line="70"/>
         <location filename="../../commands/export_svg.py" line="82"/>
         <source>Cancel</source>
         <translation type="unfinished"></translation>
@@ -563,13 +564,67 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../svg/export.py" line="253"/>
+        <location filename="../../svg/export.py" line="275"/>
         <source>The export list contains no object with a valid bounding box</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../workbenches/svgwb.py" line="19"/>
         <source>Svg Manipulation Workbench</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../plugins/file_explorer.py" line="52"/>
+        <source>Import Svg as plain Geometry</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../plugins/file_explorer.py" line="61"/>
+        <source>Import Svg as SvgFile Object</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../commands/paste_svg.py" line="14"/>
+        <source>Paste Svg as Svg source</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../commands/paste_svg.py" line="15"/>
+        <location filename="../../commands/paste_svg.py" line="16"/>
+        <source>Paste SVG geometry from clipboard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../commands/copy_svg.py" line="14"/>
+        <source>Copy objects as SVG</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../commands/copy_svg.py" line="15"/>
+        <location filename="../../commands/copy_svg.py" line="16"/>
+        <source>Copy objects as SVG to clipboard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../commands/copy_svg.py" line="31"/>
+        <source>Copy elements as SVG</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../commands/copy_svg.py" line="32"/>
+        <location filename="../../commands/copy_svg.py" line="33"/>
+        <source>Copy elements as SVG to clipboard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../commands/sync_all.py" line="16"/>
+        <source>Sync all svg sources</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../commands/sync_all.py" line="17"/>
+        <location filename="../../commands/sync_all.py" line="18"/>
+        <source>Sync all svg sources (if changed)</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

@@ -3,12 +3,16 @@
 
 from __future__ import annotations
 
+import re
 from contextlib import contextmanager
 from enum import Enum
+
+import FreeCAD as App
 
 from ..config import resources
 from ..svg.database import SvgDatabase, SvgEntity
 from ..vendor.fcapi import fpo
+from ..vendor.fcapi.lang import translate
 from ..vendor.fcapi.utils import run_later
 from . import transformations as trsf
 from .svg_object import (
@@ -23,7 +27,7 @@ from typing import TYPE_CHECKING, ClassVar
 if TYPE_CHECKING:
     from ..vendor.fcapi.fpo import events
     from Part import Shape  # type: ignore
-    from FreeCAD import Document  # type: ignore
+    from FreeCAD import Document, DocumentObject  # type: ignore
     from collections.abc import Generator
 
 
@@ -135,8 +139,14 @@ class SvgActionFeature(fpo.DataProxy):
         return self.source and self.file_hash != self.source.FileHash
 
     def on_change(self, event: events.PropertyChangedEvent) -> None:
+        # Undo and redo restore the results too, an update in the middle would change them again
+        if event.source.Document.Transacting:
+            return
         property_name = event.property_name
-        self._dirty = property_name in self._must_recompute
+        if property_name in self._must_recompute:
+            self._dirty = True
+            # Saved with the document, so a pending update is not lost on reopen
+            self.file_hash = ""
         if property_name in self._immediate_recompute:
             event.source.recompute()
 
@@ -192,45 +202,64 @@ class SvgActionFeature(fpo.DataProxy):
             case _:
                 return FeatureBuilder(SvgPartFeature, trsf.passthrough)
 
+    def _is_untracked_result(self, obj: DocumentObject) -> bool:
+        """Detect results saved without SvgAction/SvgPath by versions with that bug."""
+        return (
+            "SvgAction" in obj.PropertiesList
+            and obj.SvgAction is None
+            and not obj.SvgPath
+            # Older than the action: result of a deleted action that had the same name
+            and obj.ID > self.Object.ID
+        )
+
+    def _compound_name(self) -> str:
+        action = self.Object
+        name = f"{action.Name}Comp"
+        # Older than the action: compound of a deleted action that had the same name
+        while (obj := action.Document.getObject(name)) and obj.ID < action.ID:
+            name += "_"
+        return name
+
     @contextmanager
     def clean_objects(self) -> Generator[dict[str, str], None, None]:
         parent = self.Object
-        self._pending_remove = {
-            obj.SvgPath: obj.Name
-            for obj in self.Object.Document.Objects
-            if hasattr(obj, "SvgAction") and obj.SvgAction is parent
-        }
-        try:
-            yield self._pending_remove
-        finally:
-            if self._pending_remove:
-                run_later(lambda: self.remove_orphans(self.Object.Document))
+        # Cleared first: a failed update must not feed a cleanup already queued by a previous one
+        self._pending_remove = None
+        pending = {}
+        for obj in parent.Document.Objects:
+            # Not hasattr: an App::Link also answers with the properties of its target
+            if "SvgAction" not in obj.PropertiesList or obj.SvgAction is not parent:
+                continue
+            if pending.setdefault(obj.SvgPath, obj.Name) != obj.Name:
+                # Copy made by the user: the oldest object is the result, the copy is released
+                obj.setPropertyStatus("SvgAction", "-ReadOnly")
+                obj.SvgAction = None
+                obj.setPropertyStatus("SvgAction", "ReadOnly")
+        # No try/finally: a failed update must not remove the previous results
+        yield pending
+        self._pending_remove = pending
+        if pending:
+            run_later(lambda: self.remove_orphans(self.Object.Document))
 
     def validate(self) -> bool:
-        if not self.source:
-            return False
-
         query = self.query
         return not (self.query_type != QueryType.All and (query is None or query.strip() == ""))
 
     def on_execute(self, event: fpo.events.ExecuteEvent) -> None:
-        if not self._hash_changed() and not self._dirty:
+        # Without a source there is nothing to update from: the results are kept
+        if not self.source or not (self._hash_changed() or self._dirty):
             return
 
         with self.clean_objects() as existing_names:
-            if not self.validate():
-                return
-
-            objects = self.execute_query()
-            if not objects:
-                return
-
+            # An empty result must still reach update_compound to drop the old compound
+            objects = self.execute_query() if self.validate() else []
             action = event.source
             builder = self.select_behavior()
             base_name = action.Name
-            comp_name = f"{base_name}Comp"
+            comp_name = self._compound_name()
             comp_label = f"{action.Label}.Comp"
             compound = []
+            used = set()
             create_compound = all((
                 self.compound,
                 self.output_type != ShapeOutput.Sketch,
@@ -238,13 +267,34 @@ class SvgActionFeature(fpo.DataProxy):
                 self.output_type != ShapeOutput.PlanesGeom,
             ))
 
+            # Results not matched by path, can be reused by name
+            free = set(existing_names.values()) - {existing_names.get(o.path) for o in objects}
+
             for item in objects:
-                name = existing_names.pop(item.path, f"{base_name}_{item.id}")
+                # FreeCAD replaces these characters in object names, getObject needs the final name
+                # shortcut: non-ASCII ids are not matched on FreeCAD 1.0, remove when 1.0 is dropped
+                default_name = re.sub(r"\W", "_", f"{base_name}_{item.id}")
+                name = existing_names.pop(item.path, None)
+                if name is None:
+                    name = default_name
+                    # Any other object with that name is not ours to overwrite
+                    while (
+                        name not in free
+                        and (other := action.Document.getObject(name))
+                        and not self._is_untracked_result(other)
+                    ):
+                        name += "_"
+                    free.discard(name)
                 if obj := builder(item, name, action):
+                    used.add(obj.Name)
                     if create_compound:
                         compound.append(obj)
                 else:
                     existing_names[item.path] = name
+
+            # Objects reused by name (untracked, or moved to another svg path) are not orphans
+            for key in [k for k, name in existing_names.items() if name in used]:
+                del existing_names[key]
 
             self.update_compound(
                 comp_name,
@@ -253,7 +303,7 @@ class SvgActionFeature(fpo.DataProxy):
                 existing_names,
             )
 
-            self.file_hash = action.FileHash
+            self.file_hash = self.source.FileHash
             self._dirty = False
 
     def update_compound(
@@ -281,8 +331,28 @@ class SvgActionFeature(fpo.DataProxy):
                         vo.Visibility = True
 
     def remove_orphans(self, doc: Document) -> None:
-        if self._pending_remove:
-            for name in self._pending_remove.values():
-                if doc.getObject(name):
-                    doc.removeObject(name)
+        # Reversed: the compound goes first, so it does not count as a user of its links
+        names = list(reversed((self._pending_remove or {}).values()))
         self._pending_remove = None
+        comp_name = self._compound_name()
+        # Undo crashes if removed objects are not recorded. An open step is reused, not closed.
+        # App level calls: in FreeCAD 1.0, doc.commitTransaction leaves an empty step open
+        own_step = not App.getActiveTransaction()
+        if own_step:
+            App.setActiveTransaction(translate("SvgWB", "Update {}").format(self.Object.Name))
+        try:
+            for name in names:
+                obj = doc.getObject(name)
+                if not obj:
+                    continue
+                # Objects used by others are kept. Our compound, groups and other containers
+                # do not count as users
+                in_use = any(
+                    o.Name != comp_name and not o.hasExtension("App::GroupExtension")
+                    for o in obj.InList
+                )
+                if not in_use:
+                    doc.removeObject(name)
+        finally:
+            if own_step:
+                App.closeActiveTransaction()

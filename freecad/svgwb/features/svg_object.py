@@ -69,11 +69,10 @@ class SvgObjectFeature:
         name: str,
         value: object,
     ) -> None:
-        try:
-            obj.setPropertyStatus(name, "-ReadOnly")
-            setattr(obj, name, value)
-        except AttributeError:
+        if not hasattr(obj, name):
             obj.addProperty(prop_type, name, "Svg", "")
+        obj.setPropertyStatus(name, "-ReadOnly")
+        setattr(obj, name, value)
         obj.setPropertyStatus(name, "ReadOnly")
 
     def add_to_document(self, doc: Document, action: DocumentObject) -> DocumentObject:
@@ -87,7 +86,8 @@ class SvgPartFeature(SvgObjectFeature):
     def add_to_document(self, doc: Document, action: DocumentObject) -> DocumentObject:
         obj = doc.getObject(self.name)
 
-        if is_sketch_like(obj):
+        # Planes as geometry are replaced too, reused they would keep the style of a plane
+        if obj and (is_sketch_like(obj) or obj.TypeId == "App::Plane" or obj.SvgIsPlane):
             doc.removeObject(obj.Name)
             obj = None
 
@@ -125,7 +125,9 @@ class SvgSketchFeature(SvgObjectFeature):
             obj.recompute()
             return obj
 
-        obj = make_sketch(self.shape, autoconstraints=True, name=self.name)
+        # addTo: with a name, Draft adds the sketch to the active document
+        obj = doc.addObject("Sketcher::SketchObject", self.name)
+        make_sketch(self.shape, autoconstraints=True, addTo=obj)
         self.init_properties(obj, action)
         obj.recompute()
         return obj
